@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>CNC Doodaa</title>
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+  <!-- ─── Status Bar ─── -->
+  <header id="status-bar">
+    <div id="state-badge" class="state-disconnected">DISCONNECTED</div>
+    <div id="connection-info"></div>
+    <button id="btn-stop" class="btn-danger" disabled>STOP / DISARM</button>
+  </header>
+
+  <!-- ─── Pairing Overlay ─── -->
+  <div id="pairing-overlay" class="overlay hidden">
+    <div class="overlay-content">
+      <h2>Pairing Required</h2>
+      <p>Enter the PIN shown on the doodaa's serial output:</p>
+      <input type="number" id="pairing-pin-input" placeholder="PIN" inputmode="numeric" pattern="[0-9]*">
+      <button id="btn-pair" class="btn-primary">Pair</button>
+      <p id="pairing-error" class="error hidden">Incorrect PIN</p>
+    </div>
+  </div>
+
+  <!-- ─── Main Content ─── -->
+  <main id="main-content">
+
+    <!-- Disconnected State -->
+    <section id="view-disconnected" class="view active">
+      <div class="spinner"></div>
+      <p>Connecting to doodaa...</p>
+    </section>
+
+    <!-- Disarmed State -->
+    <section id="view-disarmed" class="view hidden">
+      <div class="status-message disarmed">
+        <span class="icon">🔓</span>
+        <span>Disarmed — controls locked</span>
+      </div>
+      <div id="preflight">
+        <h2>Preflight Checklist</h2>
+        <p class="preflight-note">Confirm each item before arming:</p>
+        <label class="checkbox-row">
+          <input type="checkbox" id="preflight-ncstudio">
+          NC Studio is open, Manual window active and focused
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="preflight-numlock">
+          NumLock is ON
+        </label>
+        <label class="checkbox-row-numlock" id="numlock-status">
+          <span class="numlock-indicator" id="numlock-indicator">?</span>
+          NumLock detected: <span id="numlock-detected">unknown</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="preflight-dialogs">
+          No dialogs or pop-ups open
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="preflight-sleep">
+          PC will not sleep, lock, or update
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="preflight-estop">
+          Physical E-stop is reachable
+        </label>
+        <button id="btn-arm" class="btn-primary" disabled>Arm</button>
+      </div>
+      <div class="profile-warning" id="profile-warning">
+        ⚠ This machine profile has not been validated on the real CNC.
+        Key behaviour may not match. Complete HID validation before use.
+      </div>
+    </section>
+
+    <!-- Armed State -->
+    <section id="view-armed" class="view hidden">
+      <div class="status-message armed">
+        <span class="icon">🔒</span>
+        <span>Armed — controls active</span>
+      </div>
+
+      <section class="control-group">
+        <div class="xy-header">
+          <h2>Position Gantry</h2>
+          <div class="orientation-badge" id="orientation-badge" title="Machine orientation — origin at top-right">
+            <svg viewBox="0 0 80 60" class="orient-svg">
+              <!-- CNC bed -->
+              <rect x="5" y="5" width="70" height="50" fill="none" stroke="#666" stroke-width="1.5" rx="2"/>
+              <!-- Origin dot top-right -->
+              <circle cx="72" cy="8" r="3" fill="#e74c3c"/>
+              <!-- X axis arrow -->
+              <line x1="10" y1="52" x2="70" y2="52" stroke="#3498db" stroke-width="1.5"/>
+              <polygon points="70,52 64,48 64,56" fill="#3498db"/>
+              <text x="40" y="58" fill="#3498db" font-size="6" text-anchor="middle">X</text>
+              <!-- Y axis arrow -->
+              <line x1="8" y1="50" x2="8" y2="10" stroke="#2ecc71" stroke-width="1.5"/>
+              <polygon points="8,10 12,16 4,16" fill="#2ecc71"/>
+              <text x="4" y="6" fill="#2ecc71" font-size="6">Y</text>
+              <!-- + labels -->
+              <text x="72" y="56" fill="#666" font-size="5" text-anchor="end">+X</text>
+              <text x="6" y="8" fill="#666" font-size="5">+Y</text>
+            </svg>
+          </div>
+        </div>
+        <p class="control-note">
+          Hold to jog. Release to stop. One axis at a time.
+        </p>
+        <div class="dpad">
+          <div class="dpad-row">
+            <button class="btn-jog btn-jog-yplus"
+                    data-action="yPlus"
+                    data-direction="up"
+                    aria-label="Jog Y forward">▲ Y+</button>
+          </div>
+          <div class="dpad-row">
+            <button class="btn-jog btn-jog-xminus"
+                    data-action="xMinus"
+                    data-direction="left"
+                    aria-label="Jog X left">◀ X−</button>
+            <div class="dpad-center"></div>
+            <button class="btn-jog btn-jog-xplus"
+                    data-action="xPlus"
+                    data-direction="right"
+                    aria-label="Jog X right">X+ ▶</button>
+          </div>
+          <div class="dpad-row">
+            <button class="btn-jog btn-jog-yminus"
+                    data-action="yMinus"
+                    data-direction="down"
+                    aria-label="Jog Y back">▼ Y−</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="control-group">
+        <h2>Z Touch-Off</h2>
+        <p class="control-note">
+          Hold to jog. Release to stop.
+          <br>Position not available — observe the machine and verify on NC Studio.
+        </p>
+        <div class="jog-stack">
+          <button class="btn-jog btn-jog-up"
+                  data-action="zPlus"
+                  data-direction="up"
+                  aria-label="Jog Z up">Z+ UP</button>
+          <button class="btn-jog btn-jog-down"
+                  data-action="zMinus"
+                  data-direction="down"
+                  aria-label="Jog Z down">Z− DOWN</button>
+        </div>
+        <button class="btn-tap" data-action="tapZ">Tap once</button>
+        <div class="jog-timer hidden" id="jog-timer">
+          <div class="timer-bar" id="timer-bar"></div>
+        </div>
+        <button class="btn-macro btn-macro-zcal" data-action="zCalibrate">
+          <span class="macro-label">Z calibrate (Z only)</span>
+          <span class="macro-keys">?</span>
+        </button>
+      </section>
+
+      <section class="control-group">
+        <h2>Set Origin</h2>
+        <p class="control-note">Press and hold for 1.5 seconds to send.</p>
+        <button class="btn-macro" data-action="setOrigin">
+          <span class="macro-label">Set workpiece origin</span>
+          <span class="macro-keys">F6</span>
+        </button>
+        <button class="btn-macro" data-action="setBasePoint">
+          <span class="macro-label">Set base point</span>
+          <span class="macro-keys">Shift+F6</span>
+        </button>
+        <button class="btn-macro btn-macro-goto" data-action="goToOrigin">
+          <span class="macro-label">Go to origin</span>
+          <span class="macro-keys">?</span>
+        </button>
+        <div id="macro-result" class="macro-result hidden"></div>
+      </section>
+
+      <section class="control-group">
+        <h2>Start / Stop</h2>
+        <p class="control-note">Press and hold for 1.5 seconds to send.</p>
+        <button class="btn-toggle btn-macro-start" data-action="start">
+          <span class="macro-label">▶ Start (Cycle Start)</span>
+          <span class="macro-keys">?</span>
+        </button>
+        <button class="btn-toggle btn-toggle-stop hidden" data-action="stop">
+          <span class="macro-label">■ Stop (Feed Hold)</span>
+          <span class="macro-keys">?</span>
+        </button>
+      </section>
+      </section>
+
+      <div class="cooldown-overlay hidden" id="cooldown-overlay">
+        <div class="cooldown-bar" id="cooldown-bar"></div>
+      </div>
+    </section>
+
+    <!-- Macro Progress (shown during macro send) -->
+    <section id="view-macro" class="view hidden">
+      <div class="status-message macro">
+        <span class="icon">⏳</span>
+        <span id="macro-status-text">Sending command...</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ─── Footer / Help ─── -->
+  <footer>
+    <a href="runbook.html" target="_blank" class="help-link">📖 Operator Runbook</a>
+    <span class="footer-sep">|</span>
+    <span id="footer-connection">Not connected</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

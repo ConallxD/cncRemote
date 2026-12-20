@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CNC Doodaa — Operator Runbook</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { padding: 1rem; max-width: 600px; margin: 0 auto; }
+    h1 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+    h2 { font-size: 1.1rem; margin: 1.5rem 0 0.5rem; color: #3498db; }
+    h3 { font-size: 0.95rem; margin: 1rem 0 0.25rem; }
+    p, li { font-size: 0.85rem; line-height: 1.5; }
+    ul, ol { padding-left: 1.25rem; }
+    li { margin-bottom: 0.25rem; }
+    .note { background: #16213e; padding: 0.75rem 1rem; border-radius: 8px; margin: 1rem 0; }
+    .note.warn { border-left: 4px solid #e67e22; }
+    .note.danger { border-left: 4px solid #c0392b; }
+    .note.info { border-left: 4px solid #3498db; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin: 0.75rem 0; }
+    th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid #333; }
+    th { background: #16213e; color: #999; font-weight: 600; }
+    kbd { background: #333; padding: 0.1rem 0.35rem; border-radius: 3px; font-family: monospace; font-size: 0.8rem; }
+    .back-link { display: inline-block; margin-bottom: 1rem; color: #3498db; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    hr { border: none; border-top: 1px solid #333; margin: 1.5rem 0; }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back-link">← Back to Doodaa</a>
+  <h1>Operator Runbook</h1>
+  <p class="note info">Wi-Fi Doodaa for Kew-1325 / NC Studio</p>
+
+  <h2>Overview</h2>
+  <p>
+    This doodaa lets you jog the CNC Z axis and set the workpiece origin from your phone
+    over Wi-Fi. It sends <strong>keyboard shortcuts</strong> to NC Studio via a USB-connected
+    ESP32-S3. The physical <strong>E-stop</strong> on the machine is your primary safety device.
+  </p>
+  <p class="note danger">
+    <strong>⚠ This app cannot stop the machine independently.</strong>
+    Always keep the physical E-stop within reach.
+  </p>
+
+  <h2>Pre-Flight Checklist</h2>
+  <p>Before using the doodaa, confirm each item:</p>
+  <ol>
+    <li>NC Studio is open, the <strong>Manual window</strong> is active and focused</li>
+    <li><strong>NumLock</strong> is ON</li>
+    <li>No NC Studio dialogs or pop-ups are open</li>
+    <li>The CNC PC will not sleep, lock, or install updates</li>
+    <li>No other keyboard or input is interfering</li>
+    <li>The physical <strong>E-stop</strong> is within easy reach</li>
+  </ol>
+
+  <h2>Z Touch-Off Workflow</h2>
+  <h3>1. Connect</h3>
+  <ol>
+    <li>Power the ESP32 doodaa (plugs into CNC PC USB)</li>
+    <li>On your phone, connect to the workshop Wi-Fi</li>
+    <li>Open the doodaa URL in your browser</li>
+    <li>Wait for the status to show <kbd>READY / DISARMED</kbd></li>
+  </ol>
+
+  <h3>2. Arm</h3>
+  <ol>
+    <li>Read and confirm the preflight checklist</li>
+    <li>Tap <kbd>Arm</kbd></li>
+    <li>Status changes to <kbd>ARMED</kbd></li>
+  </ol>
+
+  <h3>3. Touch Off</h3>
+  <ol>
+    <li>Press and hold <kbd>Z− (DOWN)</kbd> to jog Z down towards the workpiece</li>
+    <li>Release when close; use <kbd>Tap once</kbd> for fine adjustment</li>
+    <li>When the cutter touches the workpiece, release all buttons</li>
+  </ol>
+
+  <h3>4. Set Origin</h3>
+  <ol>
+    <li>Press and hold <kbd>Set workpiece origin (F6)</kbd> for 1.5 seconds</li>
+    <li>The button fires once; the app disarms</li>
+    <li><strong>Verify on NC Studio</strong> that the origin was set correctly</li>
+    <li>If using base point instead: press and hold <kbd>Set base point (Shift+F6)</kbd></li>
+  </ol>
+
+  <h2>Controls Reference</h2>
+  <table>
+    <tr><th>Control</th><th>Action</th><th>How</th></tr>
+    <tr><td>Z+ (UP)</td><td>Jog Z up</td><td>Press and hold</td></tr>
+    <tr><td>Z− (DOWN)</td><td>Jog Z down (slow only)</td><td>Press and hold</td></tr>
+    <tr><td>Tap once</td><td>Single step</td><td>Tap</td></tr>
+    <tr><td>Set workpiece origin</td><td>Set origin (F6)</td><td>Hold 1.5s</td></tr>
+    <tr><td>Set base point</td><td>Set base point (Shift+F6)</td><td>Hold 1.5s</td></tr>
+    <tr><td>STOP / DISARM</td><td>Emergency release</td><td>Tap</td></tr>
+  </table>
+
+  <h2>Safety Rules</h2>
+  <ul>
+    <li><strong>Position not available</strong> — Watch the machine and verify on the PC screen</li>
+    <li><strong>Motion only while held</strong> — Z jog stops the moment you lift your finger</li>
+    <li><strong>Max hold time</strong> — Jogging auto-stops after 8 seconds</li>
+    <li><strong>Auto-disarm</strong> — Origin macros disarm the doodaa after sending</li>
+    <li><strong>Browser hidden = disarm</strong> — Switching apps or locking the phone disarms</li>
+    <li><strong>Wi-Fi loss = disarm</strong> — All keys released on connection drop</li>
+    <li><strong>No job control</strong> — Cycle Start, pause, homing, MDI not available</li>
+  </ul>
+
+  <h2>Troubleshooting</h2>
+  <table>
+    <tr><th>Problem</th><th>Likely cause</th><th>Fix</th></tr>
+    <tr><td>Can't connect</td><td>Phone on wrong Wi-Fi or mobile data</td><td>Join workshop Wi-Fi; disable mobile data fallback</td></tr>
+    <tr><td>Page doesn't load</td><td>Wrong IP / mDNS down</td><td>Check IP from ESP32 serial logs</td></tr>
+    <tr><td>Can't arm</td><td>Preflight incomplete</td><td>Complete the checklist</td></tr>
+    <tr><td>Can't arm</td><td>NumLock off</td><td>Turn on NumLock</td></tr>
+    <tr><td>Controls disabled</td><td>Not connected or disarmed</td><td>Check status bar</td></tr>
+    <tr><td>Z jog not moving</td><td>Manual window not active</td><td>Click NC Studio Manual window</td></tr>
+    <tr><td>Z jog not moving</td><td>Wrong key profile</td><td>Run HID validation</td></tr>
+    <tr><td>STOP doesn't stop</td><td>Use physical E-stop</td><td>Pull E-stop immediately</td></tr>
+  </table>
+
+  <h2>Limitations</h2>
+  <ul>
+    <li>No position feedback — verify on the PC</li>
+    <li>No Cycle Start, pause, homing, MDI, or spindle control</li>
+    <li>One phone at a time</li>
+    <li>CNC PC must be dedicated while armed</li>
+    <li>Not a replacement for the physical E-stop</li>
+  </ul>
+
+  <hr>
+  <p style="text-align:center;color:#666;font-size:0.75rem;">
+    CNC Doodaa v1.0 — See <code>docs/OPERATOR_RUNBOOK.md</code> for full details.
+  </p>
+</body>
+</html>

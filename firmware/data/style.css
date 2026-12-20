@@ -1,0 +1,673 @@
+/* ─── Reset & Base ─── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #1a1a2e;
+  color: #e0e0e0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+/* ─── Status Bar ─── */
+#status-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: #16213e;
+  border-bottom: 2px solid #0f3460;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+#state-badge {
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.state-disconnected { background: #555; color: #ccc; }
+.state-ready       { background: #f39c12; color: #1a1a2e; }
+.state-armed       { background: #27ae60; color: #fff; }
+.state-jogging     { background: #2196f3; color: #fff; }
+.state-macro       { background: #9b59b6; color: #fff; }
+
+#connection-info {
+  flex: 1;
+  font-size: 0.75rem;
+  color: #999;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#btn-stop {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-danger {
+  background: #c0392b;
+  color: #fff;
+}
+
+.btn-danger:disabled {
+  background: #555;
+  color: #888;
+  cursor: not-allowed;
+}
+
+.btn-danger:not(:disabled):active {
+  background: #e74c3c;
+}
+
+/* ─── Overlays ─── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+
+.overlay-content {
+  background: #16213e;
+  padding: 2rem;
+  border-radius: 12px;
+  max-width: 320px;
+  width: 90%;
+  text-align: center;
+}
+
+.overlay-content h2 {
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+}
+
+.overlay-content input {
+  display: block;
+  width: 100%;
+  padding: 0.75rem;
+  margin: 1rem 0;
+  font-size: 1.5rem;
+  text-align: center;
+  border: 2px solid #0f3460;
+  border-radius: 8px;
+  background: #1a1a2e;
+  color: #e0e0e0;
+}
+
+.hidden { display: none !important; }
+.error { color: #e74c3c; font-size: 0.85rem; margin-top: 0.5rem; }
+
+/* ─── Views ─── */
+main {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  max-width: 480px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* ─── Disconnected ─── */
+#view-disconnected {
+  text-align: center;
+  padding-top: 3rem;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #333;
+  border-top-color: #3498db;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 1rem;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Status Messages ─── */
+.status-message {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.status-message .icon { font-size: 1.3rem; }
+
+.status-message.disarmed { background: #3d3d1a; color: #f39c12; }
+.status-message.armed    { background: #1a3d2a; color: #27ae60; }
+.status-message.macro    { background: #2a1a3d; color: #9b59b6; }
+
+/* ─── Preflight ─── */
+#preflight {
+  background: #16213e;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+#preflight h2 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.preflight-note {
+  font-size: 0.8rem;
+  color: #999;
+  margin-bottom: 0.75rem;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.checkbox-row input[type="checkbox"] {
+  margin-top: 0.15rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+}
+
+.checkbox-row-numlock {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  font-size: 0.85rem;
+}
+
+.numlock-indicator {
+  display: inline-block;
+  width: 1.4rem;
+  height: 1.4rem;
+  line-height: 1.4rem;
+  text-align: center;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.numlock-indicator.numlock-on   { background: #27ae60; color: #fff; }
+.numlock-indicator.numlock-off  { background: #c0392b; color: #fff; }
+.numlock-indicator.numlock-unknown { background: #555; color: #ccc; }
+
+#btn-arm {
+  display: block;
+  width: 100%;
+  max-width: 280px !important;
+  margin: 1rem auto 0;
+  padding: 1rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: #27ae60;
+  color: #fff;
+}
+
+.btn-primary:disabled {
+  background: #444;
+  color: #777;
+  cursor: not-allowed;
+}
+
+.btn-primary:not(:disabled):active {
+  background: #2ecc71;
+}
+
+/* ─── Profile Warning ─── */
+.profile-warning {
+  background: #3d2a1a;
+  color: #e67e22;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+/* ─── X/Y D-Pad Layout ─── */
+
+.xy-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.xy-header h2 {
+  margin-bottom: 0;
+}
+
+.orientation-badge {
+  flex-shrink: 0;
+  width: 60px;
+  height: 45px;
+  background: #1a1a2e;
+  border-radius: 6px;
+  border: 1px solid #333;
+  padding: 2px;
+}
+
+.orient-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dpad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.dpad-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dpad .btn-jog {
+  width: 4.5rem;
+  height: 4rem;
+  padding: 0.5rem;
+  font-size: 0.85rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.dpad-center {
+  width: 4.5rem;
+  height: 4rem;
+}
+
+/* ─── Control Groups ─── */
+.control-group {
+  background: #16213e;
+  border-radius: 14px;
+  padding: 1rem 1rem;
+  margin: 0 0 0.75rem 0;
+}
+
+.control-group h2 {
+  font-size: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.control-note {
+  font-size: 0.75rem;
+  color: #999;
+  margin-bottom: 0.75rem;
+  line-height: 1.4;
+}
+
+/* ─── Jog Buttons ─── */
+
+.jog-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.jog-stack .btn-jog {
+  width: 100%;
+  max-width: 280px !important;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 2.5rem 1rem;
+  font-size: 1.2rem;
+  transition: background 0.05s;
+}
+
+.jog-stack .btn-jog.holding {
+  background: #1a3a6a;
+  border-color: #3498db;
+}
+
+.jog-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.btn-jog {
+  flex: 1;
+  padding: 2rem 1rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.05s;
+}
+
+.btn-jog:active {
+  transform: scale(0.96);
+}
+
+.btn-jog-up {
+  background: #2980b9;
+  color: #fff;
+}
+
+.btn-jog-up:active {
+  background: #3498db;
+}
+
+.btn-jog-down {
+  background: #8e44ad;
+  color: #fff;
+}
+
+.btn-jog-down:active {
+  background: #9b59b6;
+}
+
+.btn-jog-xminus,
+.btn-jog-xplus {
+  background: #1a5276;
+  color: #fff;
+}
+
+.btn-jog-xminus:active,
+.btn-jog-xplus:active {
+  background: #2471a3;
+}
+
+.btn-jog-yminus,
+.btn-jog-yplus {
+  background: #1e8449;
+  color: #fff;
+}
+
+.btn-jog-yminus:active,
+.btn-jog-yplus:active {
+  background: #27ae60;
+}
+
+.btn-tap {
+  display: block;
+  width: 100%;
+  max-width: 280px !important;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1.25rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border: 2px solid #555;
+  border-radius: 12px;
+  background: transparent;
+  color: #e0e0e0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn-tap.holding {
+  background: #333;
+  border-color: #888;
+}
+
+.btn-tap:active {
+  background: #333;
+}
+
+/* ─── Jog Timer ─── */
+.jog-timer {
+  margin-top: 0.5rem;
+  height: 4px;
+  background: #333;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.timer-bar {
+  height: 100%;
+  background: #e74c3c;
+  width: 0%;
+  transition: width 0.1s linear;
+}
+
+/* ─── Macro Buttons ─── */
+.btn-macro,
+.btn-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 280px !important;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1.5rem 1rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.95rem;
+  border: 2px solid #0f3460;
+  border-radius: 12px;
+  background: transparent;
+  color: #e0e0e0;
+  cursor: pointer;
+  touch-action: none;
+  transition: background 0.05s;
+}
+
+.btn-macro:active,
+.btn-toggle:active {
+  background: #0f3460;
+}
+
+.btn-macro.holding,
+.btn-toggle.holding {
+  background: #1a3a6a;
+  border-color: #3498db;
+}
+
+.macro-label {
+  font-weight: 600;
+}
+
+.macro-keys {
+  font-size: 0.75rem;
+  font-family: "Courier New", monospace;
+  color: #999;
+  background: #1a1a2e;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+}
+
+.btn-macro-zcal {
+  border-color: #e67e22;
+}
+
+.btn-macro-goto {
+  border-color: #2980b9;
+}
+
+.btn-macro-goto .macro-keys {
+  background: #1a3d5c;
+  color: #3498db;
+}
+
+.btn-macro-zcal .macro-keys {
+  background: #3d2a1a;
+  color: #e67e22;
+}
+
+.btn-macro-start,
+.btn-toggle-start {
+  border-color: #27ae60;
+}
+
+.btn-macro-start:active,
+.btn-toggle-start:active {
+  background: #1a3d2a;
+}
+
+.btn-macro-start .macro-keys,
+.btn-toggle-start .macro-keys {
+  background: #1a3d2a;
+  color: #27ae60;
+}
+
+.btn-macro-stop,
+.btn-toggle-stop {
+  border-color: #c0392b;
+}
+
+.btn-macro-stop:active,
+.btn-toggle-stop:active {
+  background: #3d1a1a;
+}
+
+.btn-macro-stop .macro-keys,
+.btn-toggle-stop .macro-keys {
+  background: #3d1a1a;
+  color: #e74c3c;
+}
+
+.btn-toggle-stop {
+  padding: 1.5rem 1rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  border-width: 3px;
+  border-color: #e74c3c;
+  background: #3d1a1a;
+  max-width: 280px !important;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 0;
+}
+
+.btn-toggle-stop:active {
+  background: #5a2a2a;
+}
+
+.btn-toggle-stop .macro-keys {
+  font-size: 0.9rem;
+  padding: 0.3rem 0.7rem;
+}
+
+.macro-result {
+  text-align: center;
+  padding: 0.75rem;
+  font-size: 0.85rem;
+  color: #27ae60;
+  background: #1a3d2a;
+  border-radius: 8px;
+}
+
+/* ─── Cooldown ─── */
+.cooldown-overlay {
+  margin-top: 0.5rem;
+  height: 4px;
+  background: #333;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.cooldown-bar {
+  height: 100%;
+  background: #f39c12;
+  width: 100%;
+  animation: cooldown 2s linear forwards;
+}
+
+@keyframes cooldown {
+  from { width: 100%; }
+  to   { width: 0%; }
+}
+
+/* ─── Footer ─── */
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  font-size: 0.75rem;
+  color: #666;
+  background: #16213e;
+  border-top: 1px solid #0f3460;
+}
+
+.help-link {
+  color: #3498db;
+  text-decoration: none;
+}
+
+.footer-sep { color: #444; }
+
+/* ─── Disabled state for all controls ─── */
+.controls-disabled .btn-jog,
+.controls-disabled .btn-tap,
+.controls-disabled .btn-macro {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ─── High contrast touches ─── */
+@media (prefers-contrast: high) {
+  body { background: #000; }
+  #status-bar { background: #111; }
+  .control-group,
+  #preflight { background: #111; border: 1px solid #333; }
+  .btn-jog { border: 2px solid #fff; }
+}
+
+/* ─── Larger screens ─── */
+@media (min-width: 600px) {
+  main { padding: 1.5rem; }
+  .btn-jog { padding: 3rem 1.5rem; font-size: 1.5rem; }
+}
