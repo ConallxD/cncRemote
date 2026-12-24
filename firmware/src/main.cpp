@@ -4,6 +4,11 @@
  *
  * Native USB HID keyboard bridge + Wi-Fi WebSocket server
  * for controlling NC Studio via phone web app.
+ *
+ * Built-in OLED shows:
+ *   - Boot: firmware version
+ *   - Diagnostic: IP, PIN, profile, Wi-Fi status
+ *   - Live: state, NumLock, active jog with progress bar
  */
 
 #include <Arduino.h>
@@ -17,6 +22,7 @@
 #include "secrets.h"
 #include "Profile.h"
 #include "StateMachine.h"
+#include "DisplayManager.h"
 
 // ─── Pin constants (T-Dongle S3) ───
 constexpr int PIN_LED = 21;     // NeoPixel data
@@ -28,6 +34,9 @@ AsyncWebServer httpServer(80);
 WebSocketsServer wsServer(81);
 PendantState state;
 MachineProfile profile;
+DisplayManager display;
+
+constexpr const char* FIRMWARE_VERSION = "v0.1.0";
 
 // ─── Forward declarations ───
 void setupWiFi();
@@ -38,19 +47,25 @@ void handleWSMessage(uint8_t num, WStype_t type, uint8_t* payload, size_t length
 void sendHIDKeys(const std::vector<HIDKey>& keys, bool press);
 void releaseAllKeys();
 void broadcastState();
+void updateDisplay();
 
 // ─── Setup ───
 void setup() {
   Serial.begin(115200);
   Serial.println("\n\nCNC Remote (doodaa) — LILYGO T-Dongle S3");
-  Serial.println("Firmware v0.1.0 — Phase 1");
+  Serial.printf("Firmware %s — Phase 1\n", FIRMWARE_VERSION);
 
-  // Init USB HID first
+  // Init display first so we can show boot messages
+  display.init();
+  display.showBoot(FIRMWARE_VERSION);
+
+  // Init USB HID
   setupUSB();
 
   // Init LittleFS
   if (!LittleFS.begin()) {
     Serial.println("FATAL: LittleFS mount failed");
+    display.showError("LittleFS mount failed");
     return;
   }
   Serial.println("LittleFS mounted");
@@ -59,22 +74,33 @@ void setup() {
   state.init();
   profile.loadDefault();
 
-  // Connect Wi-Fi
+  // Connect Wi-Fi (station only — no SoftAP)
   setupWiFi();
 
   // Start servers
   setupHTTPServer();
   setupWebSocket();
 
+  // Show diagnostic screen (IP, PIN, profile)
+  String ip = WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() : "0.0.0.0";
+  display.showDiagnostic(ip, String(PAIRING_PIN), profile.name,
+                         WiFi.status() == WL_CONNECTED);
+
   Serial.println("\n── Ready ──");
-  Serial.printf("Connect at http://%s\n", WiFi.localIP().toString().c_str());
-  Serial.printf("WebSocket at ws://%s:81\n", WiFi.localIP().toString().c_str());
+  Serial.printf("Connect at http://%s\n", ip.c_str());
+  Serial.printf("WebSocket at ws://%s:81\n", ip.c_str());
+  Serial.printf("Pairing PIN: %d\n", PAIRING_PIN);
+
+  // Show diagnostic for 8 seconds, then switch to status
+  delay(8000);
+  display.showStatus(state.current, false, profile.validated);
 }
 
 // ─── Loop ───
 void loop() {
   wsServer.loop();
   state.update();
+  updateDisplay();
 }
 
 // ─── USB HID ───
@@ -97,6 +123,7 @@ void setupWiFi() {
     attempts++;
     if (attempts > 40) {
       Serial.println("\nWi-Fi connection failed — will retry");
+      display.showError("Wi-Fi failed, retrying...");
       WiFi.reconnect();
       attempts = 0;
     }
@@ -107,10 +134,8 @@ void setupWiFi() {
 
 // ─── HTTP Server ───
 void setupHTTPServer() {
-  // Serve static files from LittleFS
   httpServer.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
 
-  // Catch-all → index.html for SPA
   httpServer.onNotFound([](AsyncWebServerRequest* request) {
     if (!LittleFS.exists("/index.html")) {
       request->send(500, "text/plain", "UI not found");
@@ -153,4 +178,24 @@ void releaseAllKeys() {
 
 void broadcastState() {
   // TODO: Phase 1 — JSON broadcast to all WS clients
+}
+
+// ─── Display Update ───
+void updateDisplay() {
+  switch (state.current) {
+    case PendantStateValue::JOGGING: {
+      unsigned long elapsed = millis() - state.jogStartMs;
+      display.showJogging(state.jogAction, elapsed, 8000);
+      break;
+    }
+    case PendantStateValue::MACRO: {
+      display.showStatus(state.current, false, profile.validated);
+      break;
+    }
+    default: {
+      display.showStatus(state.current, false, profile.validated);
+      break;
+    }
+  }
+  display.update();
 }
