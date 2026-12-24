@@ -2,7 +2,7 @@
 
 ## Overview
 
-This pendant lets you jog the CNC and set the workpiece origin from your phone over Wi-Fi. It sends **keyboard shortcuts** to the NC Studio PC via a USB-connected ESP32-S3. The physical E-stop on the machine is your primary safety device — this app **cannot** stop the machine independently.
+This pendant lets you jog the CNC and set the workpiece origin from your phone over Wi-Fi. It sends **keyboard shortcuts** to the NC Studio PC via a USB-connected [LILYGO T-Dongle S3](https://www.aliexpress.com/item/1005013558462509.html) (ESP32-S3). The physical E-stop on the machine is your primary safety device — this app **cannot** stop the machine independently.
 
 ---
 

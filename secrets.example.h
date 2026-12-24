@@ -1,6 +1,6 @@
 #pragma once
 
-// Wi-Fi credentials — copy this to secrets.h and fill in your values
+// Wi-Fi credentials — copy this to firmware/include/secrets.h and fill in your values
 #define WIFI_SSID     "your-workshop-ssid"
 #define WIFI_PASSWORD "your-workshop-password"
 

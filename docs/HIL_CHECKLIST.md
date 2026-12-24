@@ -4,7 +4,7 @@
 **Date:** ________________  
 **Tester:** ________________  
 **NC Studio version/build:** ________________  
-**ESP32-S3 board:** ________________  
+**ESP32-S3 board:** LILYGO T-Dongle S3  
 
 ---
 
